@@ -63,7 +63,7 @@ function progress(){
   svg=`<svg viewBox="0 0 300 100" width="100%"><polyline fill="none" stroke="#ff3b4e" stroke-width="3" points="${a.map((x,i)=>`${i*300/(a.length-1)},${100-(x.kg-mn)/(mxw-mn)*90-5}`).join(' ')}"/></svg>`}
  return `<h1>Napredak</h1><div class="card"><div class="row sp"><div><span class="mu">Trenutno</span><div class="big" style="margin:4px 0;text-align:left">${last} kg</div></div><div style="text-align:right"><span class="mu">Cilj</span><div style="font-size:24px;font-weight:800">${p.target} kg</div></div></div>${svg}<button class="sec" id="logw" style="width:100%;margin-top:10px">+ Unesi težinu</button></div>
  <div class="card"><h2>Kalorije – 7 dana</h2><div class="row" style="align-items:flex-end;height:110px">${days.map(([k,v])=>`<div style="flex:1;text-align:center"><div style="height:${v/mx*90}px;background:${v>p.kcal?'#f59e0b':'#ff3b4e'};border-radius:6px;min-height:2px"></div><span class="mu">${k.slice(8)}</span></div>`).join('')}</div></div>
- <div class="card"><h2>Tvoj plan</h2>${p.kcal} kcal · U ${p.carbs}g · P ${p.protein}g · M ${p.fat}g<br><button class="sec" id="redo" style="margin-top:10px">Ponovo podesi profil</button></div>`;
+ <div class="card"><h2>AI server</h2><input id="api" placeholder="https://tvoj-server.onrender.com" value="${S.api||''}"><span class="mu">Adresa servera za AI skeniranje (prazno = isti domen)</span></div><div class="card"><h2>Tvoj plan</h2>${p.kcal} kcal · U ${p.carbs}g · P ${p.protein}g · M ${p.fat}g<br><button class="sec" id="redo" style="margin-top:10px">Ponovo podesi profil</button></div>`;
 }
 
 /* ---------- ADD FLOW ---------- */
@@ -95,7 +95,7 @@ function manual(meal,name='',pre={}){
  $('#ok').onclick=()=>{if(!$('#n').value||!$('#k').value)return toast('Unesi naziv i kalorije');addEntry({meal,name:$('#n').value,serv:pre.serv,kcal:+$('#k').value,p:+$('#p').value,c:+$('#c').value,f:+$('#f').value})}
 }
 async function ai(payload){
- const res=await fetch('/api/analyze',{method:'POST',body:JSON.stringify(payload)});const j=await res.json().catch(()=>({error:'Server nedostupan'}));
+ const res=await fetch((S.api||'')+'/api/analyze',{method:'POST',body:JSON.stringify(payload)});const j=await res.json().catch(()=>({error:'Server nedostupan'}));
  if(!res.ok||j.error)throw new Error(j.error||'AI greška');return {name:j.name,serv:j.serving,kcal:+j.kcal,p:+j.protein,c:+j.carbs,f:+j.fat};
 }
 function resize(file){return new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8))};im.src=URL.createObjectURL(file)})}
@@ -133,6 +133,7 @@ function render(){
  document.querySelectorAll('[data-edit]').forEach(m=>m.onclick=()=>editItem(m.dataset.edit));
  document.querySelectorAll('[data-cup]').forEach(c=>c.onclick=()=>{const n=+c.dataset.cup;S.water[day]=(S.water[day]||0)===n?n-1:n;save();render()});
  if($('#logw'))$('#logw').onclick=()=>{sheet(`<h2>Težina (kg)</h2><input id="w" type="number" step=".1" value="${S.weights.at(-1).kg}"><button class="pri" id="ok">Sačuvaj</button>`);$('#ok').onclick=()=>{const kg=+$('#w').value;if(!kg)return;S.weights=S.weights.filter(x=>x.date!=today());S.weights.push({date:today(),kg});S.profile.weight=kg;save();closeSheet();render()}};
+ if($('#api'))$('#api').onchange=e=>{S.api=e.target.value.trim().replace(/\/$/,'');save();toast('Sačuvano')};
  if($('#redo'))$('#redo').onclick=()=>{S.draft={...S.profile};S.ob=0;S.profile=null;save();render()};
 }
 render();

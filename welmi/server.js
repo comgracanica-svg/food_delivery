@@ -16,10 +16,12 @@ async function analyze(body){
  return [200,JSON.parse(m[0])];
 }
 http.createServer(async(req,res)=>{
+ const cors={'access-control-allow-origin':'*','access-control-allow-headers':'content-type'};
+ if(req.method==='OPTIONS'){res.writeHead(204,cors).end();return}
  try{
   if(req.method==='POST'&&req.url==='/api/analyze'){
    let b='';for await(const c of req){b+=c;if(b.length>8e6){res.writeHead(413).end();return}}
-   const [s,o]=await analyze(b);res.writeHead(s,{'content-type':'application/json'}).end(JSON.stringify(o));return;
+   const [s,o]=await analyze(b);res.writeHead(s,{'content-type':'application/json',...cors}).end(JSON.stringify(o));return;
   }
   let p=decodeURIComponent(req.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';
   const f=path.join(dir,path.normalize(p));if(!f.startsWith(dir)||f.endsWith('server.js')){res.writeHead(404).end();return}

@@ -1,7 +1,7 @@
 name: Deploy GymFlow
 on:
   push:
-    branches: [main, claude/gym-app-mobile-dl0l36]
+    branches: [main, claude/gym-app-mobile-dl0l36, ccr-ac4318c3-amau7w]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,8 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - run: mkdir _site && cp -r gym/. _site/ && mkdir _site/welmi && cp -r welmi/. _site/welmi/ && rm _site/welmi/server.js
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: gym
+          path: _site
       - id: d
         uses: actions/deploy-pages@v4
